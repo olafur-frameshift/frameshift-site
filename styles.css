@@ -329,11 +329,8 @@ img { display: block; max-width: 100%; }
 
 .hero-visual img { width: 100%; }
 
-/* When the animated canvas is mounted, expand .hero-visual to fill the hero
-   and drop the fallback opacity tint (the canvas sets its own alpha per
-   particle). Uses :has(); modern-browser only, older browsers see the
-   pinned-right fallback with the static illustration. */
-.hero-visual:has(#hero-anim) {
+/* Keep the static watermark until the point cloud is mounted. */
+.hero-visual.is-mounted {
   inset: 0;
   right: 0;
   top: 0;
@@ -343,9 +340,7 @@ img { display: block; max-width: 100%; }
   opacity: 1;
 }
 
-/* Hide the static fallback as soon as CSS paints, so there's no flash
-   while the canvas mounts. No-:has() / no-JS browsers keep the fallback. */
-.hero-visual:has(#hero-anim) > img {
+.hero-visual.is-mounted > img {
   display: none;
 }
 
@@ -358,6 +353,53 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
 }
 
+.hero-anim canvas { display: block; }
+.hero-cloud {
+  width: 100%;
+  height: 100%;
+  max-width: 1600px;
+}
+.hero-next {
+  position: absolute;
+  z-index: 1;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+}
+.hero-next:focus-visible, .hero-pause:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero-pause {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 2;
+  right: max(1.5rem, calc((100vw - 1386px) / 2));
+  bottom: 1rem;
+  width: 34px;
+  height: 34px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.hero-anim[hidden], .hero-pause[hidden] { display: none; }
+.hero-pause:hover, .hero-pause:focus-visible { color: var(--accent); border-color: currentColor; }
+/* Make room for the dots on tablets and in narrow desktop windows. */
+@media (min-width: 601px) and (max-width: 1250px) {
+  .hero:not(.hero--original) .hero-content {
+    max-width: 53%;
+  }
+}
+@media (min-width: 601px) and (max-width: 910px) {
+  .hero:not(.hero--original) .hero-actions .btn { padding-inline: 1rem; }
+}
+@media (min-width: 601px) and (max-width: 849px) {
+  .hero-visual { right: -10%; opacity: .08; }
+}
 .hero-anim__stage {
   position: relative;
   width: 100%;
@@ -1904,7 +1946,7 @@ body.lightbox-open { overflow: hidden; }
   .site-nav { gap: var(--space-4); }
   .site-nav a { font-size: 0.85rem; }
   .hero-visual { opacity: 0.09; }
-  .hero-visual:has(#hero-anim) { opacity: 0.35; }
+  .hero--original .hero-visual.is-mounted { opacity: 0.35; }
 }
 
 /* Seven nav items plus the CTA is a wide bar. Two-word labels must never wrap
@@ -1977,7 +2019,7 @@ body.lightbox-open { overflow: hidden; }
   .team-card { flex-direction: column; gap: var(--space-4); }
   /* On mobile, the canvas doesn't mount, so show the static illustration
      pinned behind the text instead. */
-  .hero-visual:has(#hero-anim) {
+  .hero-visual {
     inset: auto;
     right: -5%;
     top: 50%;
@@ -1986,8 +2028,8 @@ body.lightbox-open { overflow: hidden; }
     width: clamp(220px, 70vw, 420px);
     opacity: 0.08;
   }
-  .hero-visual:has(#hero-anim) > img { display: block; }
-  #hero-anim { display: none; }
+  .hero-visual.is-mounted > img { display: block; }
+  #hero-anim, .hero-pause, .hero-next { display: none; }
   .filter-bar { flex-direction: column; align-items: flex-start; }
   .section-header-row { flex-direction: column; }
   .btn--see-all { margin-top: 0; }
